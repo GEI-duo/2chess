@@ -2,7 +2,6 @@ version: '3'
 
 vars:
   S3_BUCKET: jordigarciaventura-2chess
-  CLOUDFRONT_DISTRIBUTION_ID: E1CHR585LVJBS3
 
 tasks:
   default:
@@ -19,7 +18,7 @@ tasks:
   build:
     desc: Build static files from ./src/ to ./dist/.
     cmds:
-    - VITE_BASE_URL=/2chess/ pnpm build
+    - VITE_BASE_URL=/ pnpm build
     silent: true
 
   deploy:
@@ -31,6 +30,9 @@ tasks:
 
   invalidate:
     desc: Invalidate all CloudFront cache entries so visitors receive the latest files.
+    vars:
+      CLOUDFRONT_DISTRIBUTION_ID:
+        sh: aws cloudfront list-distributions --query "DistributionList.Items[?Aliases.Items[?@=='2chess.jordigarciaventura.com']].Id | [0]" --output text
     cmds:
     - >-
       aws cloudfront create-invalidation --distribution-id {{.CLOUDFRONT_DISTRIBUTION_ID}} --paths "/*"
